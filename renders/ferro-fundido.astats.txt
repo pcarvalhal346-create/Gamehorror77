@@ -1,0 +1,4 @@
+[Parsed_astats_0 @ 0x559f33fe3e80] Overall
+[Parsed_astats_0 @ 0x559f33fe3e80] DC offset: 0.000043
+[Parsed_astats_0 @ 0x559f33fe3e80] Peak level dB: -2.960057
+[Parsed_astats_0 @ 0x559f33fe3e80] RMS level dB: -9.718657

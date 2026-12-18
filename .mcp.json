@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "music-studio": {
+      "type": "http",
+      "url": "https://music-studio.linxule.com/mcp"
+    },
+    "djopus": {
+      "type": "http",
+      "url": "https://play.djopus.party/mcp"
+    },
+    "strudel-live": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@williamzujkowski/live-coding-music-mcp"],
+      "env": {
+        "GEMINI_API_KEY": "${GEMINI_API_KEY:-}"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+# credenciais — nunca versionar
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+.claude/settings.local.json
+# renders pesados (o WAV master é gerado; MP3/M4A/relatórios ficam versionados)
+renders/*.wav
+node_modules/
+dist/
+renders/*.m4a
+renders/*.webm
+renders/*.strudel-capture.wav
+renders/*.f32

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="Leitor de uma faixa de música eletrónica gerada por código, com forma de onda tocável dividida por secções, medições de loudness (LUFS, true peak, clipping) e link para abrir a versão live-coding no Strudel. Fundo de aço escuro com acentos laranja-metal fundido. Também permite re-renderizar a faixa no próprio dispositivo com Web Audio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;125,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#202428;--deep:#15181b;--ink:#eef1f3;--dim:#a9b3ba;--steel:#3a4148;--hot:#ff5a1f;--glow:#ffb38a;--ok:#9be37a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--deep);padding-bottom:20px}
+h1{font-size:clamp(40px,8vw,72px);line-height:1;margin:0;font-weight:900;font-stretch:125%;letter-spacing:-.01em}
+.meta{color:var(--dim);margin:.5em 0 0;font-size:17px}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.05;margin:0 0 16px;font-stretch:110%}
+#stage{position:relative;background:var(--deep);padding-top:8px}
+#wave{display:block;width:100%;height:clamp(180px,34vh,320px);cursor:pointer;touch-action:manipulation}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,.btn{font:600 17px Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:2px solid var(--hot);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+button.main{background:var(--hot);color:#1a0a03;border-color:var(--hot);min-width:132px;justify-content:center}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+button:disabled{opacity:.5}
+#time{font-variant-numeric:tabular-nums;color:var(--dim);margin-left:auto}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--steel);border:2px solid var(--steel)}
+.fig{background:var(--bg);padding:16px}
+.fig b{display:block;font-size:clamp(28px,5vw,40px);font-stretch:110%;line-height:1.1}
+.fig span{color:var(--dim);font-size:14px}
+.fig i{font-style:normal;font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bars{display:grid;gap:8px;margin-top:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar div{height:14px;background:var(--steel)}
+.bar div i{display:block;height:100%;background:var(--hot)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
+ul{padding-left:1.1em;margin:0}li{margin:.25em 0}
+#log{background:var(--deep);color:var(--dim);font:13px/1.5 ui-monospace,monospace;padding:12px;max-height:180px;overflow:auto;white-space:pre-wrap;display:none;margin-top:12px}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+footer.band{background:var(--deep);color:var(--dim);font-size:14px}
+a{color:var(--glow)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>{{TITLE}}</h1>
+  <p class="meta">{{GENRE}} · {{BPM}} BPM · {{KEY}} · {{DURATION}}</p>
+</div></header>
+
+<section id="stage"><canvas id="wave" aria-label="Forma de onda; toca para saltar para esse ponto"></canvas></section>
+
+<section class="band" style="background:var(--deep);padding-top:12px"><div class="wrap">
+  <div class="row">
+    <button class="main" id="play">Tocar</button>
+    <a class="btn" id="strudel" href="{{STRUDEL_URL}}">Abrir no Strudel</a>
+    <button id="rerender">Re-renderizar aqui</button>
+    <span id="time">0:00 / {{DURATION}}</span>
+  </div>
+  <div id="log"></div>
+  <audio id="audio" src="{{MP3}}" preload="metadata"></audio>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="verdict"></h2>
+  <div class="figs" id="figs"></div>
+  <p class="note" id="src"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>Equilíbrio espectral</h2>
+    <div class="bars" id="bands"></div>
+    <p class="note">Energia RMS por banda (dB). Referência para big beat/industrial: sub e graves 8–12 dB acima dos médios.</p>
+  </div>
+  <div>
+    <h2>Cadeia de produção</h2>
+    <ul id="chain"></ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Gerado pelo sistema Forja (Web Audio API). O botão Strudel abre a versão live-coding desta faixa no strudel.cc, editável em tempo real. A versão Strudel usa samples e efeitos do próprio Strudel, por isso soa parecida mas não idêntica ao master acima.</p>
+  <p>{{UNTESTED}}</p>
+</div></footer>
+
+<script>
+window.SONG_DATA = {{DATA_JSON}};
+</script>
+{{ENGINE_SCRIPTS}}
+<script>
+{
+  const D = window.SONG_DATA, $ = (i) => document.getElementById(i);
+  const audio = $('audio'), cv = $('wave'), playBtn = $('play');
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let peaks = D.peaks, dur = D.duration;
+
+  function draw() {
+    const w = cv.clientWidth, h = cv.clientHeight, r = devicePixelRatio || 1;
+    cv.width = w * r; cv.height = h * r;
+    const c = cv.getContext('2d'); c.scale(r, r);
+    const st = getComputedStyle(document.documentElement);
+    const hot = st.getPropertyValue('--hot').trim(), steel = st.getPropertyValue('--steel').trim(), dim = st.getPropertyValue('--dim').trim(), glow = st.getPropertyValue('--glow').trim();
+    const top = 28, mid = top + (h - top) / 2, amp = (h - top) / 2 - 6, pos = (audio.currentTime || 0) / dur;
+    c.clearRect(0, 0, w, h);
+    const n = Math.min(peaks.length, Math.floor(w / 3));
+    for (let i = 0; i < n; i++) {
+      const p = peaks[Math.floor(i * peaks.length / n)], x = i * w / n, bh = Math.max(1, p * amp);
+      c.fillStyle = i / n < pos ? hot : steel; c.fillRect(x, mid - bh, Math.max(1, w / n - 1), bh * 2);
+    }
+    c.font = '600 13px Archivo, sans-serif'; c.textBaseline = 'top';
+    D.sections.forEach(([name, bar], k) => {
+      const x = (bar * 240 / D.bpm) / dur * w, next = D.sections[k + 1] ? D.sections[k + 1][1] * 240 / D.bpm / dur * w : w;
+      c.fillStyle = dim; c.fillRect(x, 0, 1, h);
+      if (next - x > c.measureText(name).width + 10) { c.fillStyle = glow; c.fillText(name, x + 5, 7); }
+    });
+    c.fillStyle = '#fff'; c.fillRect(pos * w - 1, top - 4, 2, h - top + 4);
+  }
+  const ro = new ResizeObserver(draw); ro.observe(cv);
+
+  playBtn.addEventListener('click', async () => {
+    try { if (audio.paused) { await audio.play(); } else audio.pause(); } catch (e) { playBtn.textContent = 'Toca outra vez'; }
+  });
+  audio.addEventListener('play', () => playBtn.textContent = 'Pausa');
+  audio.addEventListener('pause', () => playBtn.textContent = 'Tocar');
+  audio.addEventListener('timeupdate', () => { $('time').textContent = fmt(audio.currentTime) + ' / ' + fmt(dur); draw(); });
+  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(); audio.currentTime = (e.clientX - r.left) / r.width * dur; draw(); });
+
+  function report(R, label) {
+    const tgt = D.target, okL = Math.abs(R.integratedLUFS - tgt.targetLUFS) <= 0.5, okTP = R.truePeakDBTP <= tgt.ceilingTP + 0.05, okC = R.clippedSamples === 0;
+    $('verdict').textContent = okL && okTP && okC ? `Masterizada a ${R.integratedLUFS} LUFS, sem clipping` : 'Medições fora do alvo';
+    const F = [
+      ['Loudness integrado', R.integratedLUFS + ' LUFS', `alvo ${tgt.targetLUFS}`, okL],
+      ['True peak', R.truePeakDBTP + ' dBTP', `teto ${tgt.ceilingTP}`, okTP],
+      ['Clipping', R.clippedSamples + ' amostras', 'alvo 0', okC],
+      ['Loudness range', R.LRA + ' LU', 'dinâmica entre secções', null],
+      ['PLR', R.PLR + ' dB', 'pico vs loudness', null],
+      ['Correlação estéreo', R.stereoCorrelation, '1 = mono', null],
+    ];
+    $('figs').innerHTML = F.map(([k, v, s, ok]) => `<div class="fig"><span>${esc(k)}</span><b class="${ok === null ? '' : ok ? 'ok' : 'bad'}">${esc(v)}</b><i>${esc(s)}</i></div>`).join('');
+    $('src').textContent = label;
+    const B = Object.entries(R.bandsDB), mx = Math.max(...B.map(([, v]) => v)), mn = mx - 30;
+    $('bands').innerHTML = B.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><div><i style="width:${Math.max(2, (v - mn) / (mx - mn) * 100)}%"></i></div><em>${esc(v)}</em></div>`).join('');
+  }
+  report(D.post, D.analysisNote);
+  $('chain').innerHTML = D.chain.map((x) => `<li>${esc(x)}</li>`).join('');
+
+  // Re-render no próprio dispositivo (OfflineAudioContext) — prova que o motor corre no iPhone
+  $('rerender').addEventListener('click', async () => {
+    const btn = $('rerender'), log = $('log'); btn.disabled = true; log.style.display = 'block'; log.textContent = '';
+    const say = (t) => { log.textContent += t + '\n'; log.scrollTop = 1e9; };
+    try {
+      const song = window.ForjaSongs[D.id];
+      const r = await window.ForjaRender.renderSong(song, { log: say, onProgress: (p) => btn.textContent = `A renderizar ${Math.round(p * 100)}%` });
+      const wav = window.ForjaAnalysis.encodeWAV(r.channels, r.sampleRate, 16);
+      audio.src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+      report(r.post, 'Medido agora, neste dispositivo, sobre o render acabado de fazer.');
+      btn.textContent = 'Render pronto: toca Tocar';
+    } catch (e) { say('Erro: ' + e.message); btn.textContent = 'Re-renderizar aqui'; }
+    btn.disabled = false;
+  });
+}
+</script>
+</body>
+</html>

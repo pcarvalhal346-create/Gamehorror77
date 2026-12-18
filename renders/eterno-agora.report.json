@@ -1,0 +1,44 @@
+{
+  "pre": {
+    "duration": 157.48,
+    "sampleRate": 44100,
+    "integratedLUFS": -9.55,
+    "maxShortTermLUFS": -7.48,
+    "LRA": 7.69,
+    "samplePeakDBFS": 2.45,
+    "truePeakDBTP": 2.54,
+    "clippedSamples": 16695,
+    "rmsDBFS": -11.54,
+    "PLR": 12.09,
+    "dcOffset": 7.04e-7,
+    "stereoCorrelation": 0.965,
+    "bandsDB": {
+      "sub 20-60": -20.7,
+      "low 60-250": -16.2,
+      "mid 250-2k": -21.5,
+      "high 2k-8k": -22.9,
+      "air 8k+": -31.7
+    }
+  },
+  "post": {
+    "duration": 157.48,
+    "sampleRate": 44100,
+    "integratedLUFS": -9.22,
+    "maxShortTermLUFS": -7.9,
+    "LRA": 2.95,
+    "samplePeakDBFS": -2.39,
+    "truePeakDBTP": -1.6,
+    "clippedSamples": 0,
+    "rmsDBFS": -11.41,
+    "PLR": 7.62,
+    "dcOffset": 0.000717,
+    "stereoCorrelation": 0.932,
+    "bandsDB": {
+      "sub 20-60": -20.8,
+      "low 60-250": -16.5,
+      "mid 250-2k": -20.9,
+      "high 2k-8k": -21.6,
+      "air 8k+": -32.5
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "id": "ferro-fundido",
+  "title": "Ferro Fundido",
+  "bpm": 140,
+  "key": "E minor / frígio",
+  "sections": [
+    [
+      "Intro",
+      0
+    ],
+    [
+      "Build",
+      8
+    ],
+    [
+      "Drop A",
+      16
+    ],
+    [
+      "Break",
+      32
+    ],
+    [
+      "Drop B",
+      48
+    ],
+    [
+      "Ponte",
+      64
+    ],
+    [
+      "Drop C",
+      72
+    ],
+    [
+      "Outro",
+      88
+    ]
+  ],
+  "pre": {
+    "duration": 168.57,
+    "sampleRate": 44100,
+    "integratedLUFS": -8.78,
+    "maxShortTermLUFS": -7.29,
+    "LRA": 6.07,
+    "samplePeakDBFS": -0.29,
+    "truePeakDBTP": -0.14,
+    "clippedSamples": 0,
+    "rmsDBFS": -9.39,
+    "PLR": 8.65,
+    "dcOffset": 2.22e-7,
+    "stereoCorrelation": 0.984,
+    "bandsDB": {
+      "sub 20-60": -14,
+      "low 60-250": -17.2,
+      "mid 250-2k": -25.1,
+      "high 2k-8k": -25.4,
+      "air 8k+": -22.6
+    }
+  },
+  "post": {
+    "duration": 168.57,
+    "sampleRate": 44100,
+    "integratedLUFS": -9.27,
+    "maxShortTermLUFS": -8.15,
+    "LRA": 5.19,
+    "samplePeakDBFS": -2.96,
+    "truePeakDBTP": -1.6,
+    "clippedSamples": 0,
+    "rmsDBFS": -9.72,
+    "PLR": 7.67,
+    "dcOffset": 0.0000426,
+    "stereoCorrelation": 0.984,
+    "bandsDB": {
+      "sub 20-60": -14.3,
+      "low 60-250": -17.6,
+      "mid 250-2k": -25.5,
+      "high 2k-8k": -26.1,
+      "air 8k+": -23.5
+    }
+  },
+  "bytes": 44604050
+}

@@ -1,0 +1,21 @@
+{
+  "id": "eterno-agora",
+  "title": "Eterno Agora",
+  "genre": "Breakbeat / big beat rave",
+  "bpm": 150,
+  "key": "Fá menor",
+  "strudel": "songs/eterno-agora.strudel.js",
+  "sections": [["Intro", 0], ["Provocação", 8], ["Build", 16], ["Drop 1", 24], ["Break", 40], ["Build 2", 56], ["Drop 2", 64], ["Outro", 88]],
+  "target": { "targetLUFS": -9, "ceilingTP": -1.5 },
+  "analysisNote": "Áudio gravado do strudel.cc real (Chromium sem ecrã), depois masterizado e medido pelo Forja (BS.1770-4, true peak 4x) e confirmado pelo ffmpeg.",
+  "chain": [
+    "Inspirada na construção de We Live Forever (The Prodigy): riff em cascata, breaks a chocalhar, drops que regressam maiores",
+    "Bateria: Amen picado em 48 fatias e reordenado por compasso, kick e tarola 909 distorcidos",
+    "Sidechain: duckorbit do kick sobre o baixo e os synths",
+    "Baixo: sub + serra distorcida com saltos de oitava, ressonância alta e envelope de filtro",
+    "Riff: supersaw de 6 vozes com deriva de afinação e vibrato rápido, dobra de velocidade no fim do Build 2",
+    "Break: pads supersaw com filtro a abrir, riff a meio-tempo em FM com delay longo",
+    "Master: limitador com lookahead do Forja até -9 LUFS e -1,5 dBTP"
+  ],
+  "untested": "Não testado: a reprodução no Safari do iPhone. A gravação foi feita no strudel.cc em Chromium sem ecrã, por isso o tempo real pode ter pequenas falhas que não existem num dispositivo normal."
+}

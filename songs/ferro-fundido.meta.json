@@ -1,0 +1,22 @@
+{
+  "id": "ferro-fundido",
+  "title": "Ferro Fundido",
+  "genre": "Big beat industrial",
+  "bpm": 140,
+  "key": "Mi menor / frígio",
+  "engine": "songs/ferro-fundido.js",
+  "strudel": "songs/ferro-fundido.strudel.js",
+  "sections": [["Intro", 0], ["Build", 8], ["Drop A", 16], ["Break", 32], ["Drop B", 48], ["Ponte", 64], ["Drop C", 72], ["Outro", 88]],
+  "target": { "targetLUFS": -9, "ceilingTP": -1.5 },
+  "analysisNote": "Medido no master 24-bit pelo analisador Forja (BS.1770-4, true peak 4x) e confirmado pelo ffmpeg ebur128.",
+  "chain": [
+    "Bateria: breakbeat sintetizado, saturação paralela tube, compressão 4:1, filtro automatizado",
+    "Sidechain: ganho do sub, Reese, stabs, lead e pads mergulha a cada bombo",
+    "Baixo: sub senoidal + Reese de 4 serras desafinadas, filtro com envelope e LFO, wavefolder na ponte",
+    "Síntese FM: stabs (rácio 3,5) e sinos; percussão metálica FM inarmónica",
+    "Supersaw: 7 vozes por nota, gancho nos drops B e C, pads no break",
+    "Efeitos: reverb por convolução (IR sintético), delay ping-pong 3/16, Haas nos buses de médios",
+    "Master: EQ (HP 28 Hz, shelf de graves, presença, ar), glue 2,5:1, saturação de fita, limitador com lookahead"
+  ],
+  "untested": "Não testado: o re-render dentro do iPhone (corre em Chromium; o Safari suporta OfflineAudioContext, mas o tempo e a memória no telemóvel não foram medidos)."
+}
