@@ -33,7 +33,8 @@ amen: s("breaks152")
   .speed(150/152).cut(1)
   .lpf(curve(b => b < 8 ? lerp(b, 0, 8, 300, 6000) : b >= 88 ? lerp(b, 88, 96, 8000, 400) : 14000))
   .hpf(curve(b => b >= 40 && b < 56 ? 800 : 60))
-  .distort("1.8:.45").room(.08).gain("<.78 .78 .78 .5>")   // 4.ª variação (tarolas repetidas) mais baixa: evitava picos de +3 dBFS.postgain(MASTER).orbit(1)
+  // 4.ª variação (tarolas repetidas) mais baixa: evitava picos de +3 dBFS. O Amen fica fora do MASTER (nível medido sem clipping).
+  .distort("1.8:.45").room(.08).gain("<.78 .78 .78 .5>").orbit(1)
   .mask(on([0,40],[48,96]))
   ._punchcard({height: 40})
 
