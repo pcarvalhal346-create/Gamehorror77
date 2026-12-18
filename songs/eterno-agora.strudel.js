@@ -8,8 +8,8 @@ samples('github:tidalcycles/dirt-samples')
 setcpm(150/4)
 
 const BARS = 96
-// Fader mestre (à DJ_Dave: postgain partilhado). 0.68 ≈ -3,3 dB: mantém o pico do Drop < 0 dBFS no strudel.cc
-const MASTER = .68
+// Fader mestre (à DJ_Dave: postgain partilhado). 0.45 ≈ -6,9 dB: mantém o pico dos drops < 0 dBFS no strudel.cc (medido em PCM sem perdas)
+const MASTER = .45
 const on = (...r) => mini('<' + Array.from({length: BARS}, (_, b) =>
   r.some(([a, z]) => b >= a && b < z) ? 1 : 0).join(' ') + '>')
 // curva de automação: um valor por compasso, calculado por função
@@ -33,7 +33,7 @@ amen: s("breaks152")
   .speed(150/152).cut(1)
   .lpf(curve(b => b < 8 ? lerp(b, 0, 8, 300, 6000) : b >= 88 ? lerp(b, 88, 96, 8000, 400) : 14000))
   .hpf(curve(b => b >= 40 && b < 56 ? 800 : 60))
-  .distort("1.8:.45").room(.08).gain(.78).postgain(MASTER).orbit(1)
+  .distort("1.8:.45").room(.08).gain("<.78 .78 .78 .5>")   // 4.ª variação (tarolas repetidas) mais baixa: evitava picos de +3 dBFS.postgain(MASTER).orbit(1)
   .mask(on([0,40],[48,96]))
   ._punchcard({height: 40})
 
