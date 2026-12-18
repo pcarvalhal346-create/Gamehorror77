@@ -18,7 +18,7 @@ const data = { id: M.engine ? id : null, bpm: M.bpm, sections: M.sections, durat
 const inline = (p) => `<script>\n${readFileSync(p, 'utf8').replace(/<\/script/gi, '<\\/script')}\n</script>`;
 const engine = M.engine ? ['studio/engine.js', 'studio/analysis.js', 'studio/render.js', M.engine].map(inline).join('\n') : '';
 let html = readFileSync('player/template.html', 'utf8');
-const rep_ = { TITLE: M.title, GENRE: M.genre, BPM: M.bpm, KEY: M.key, DURATION: fmt(duration), STRUDEL_URL: strudelUrl, MP3: `${id}.mp3`, UNTESTED: M.untested, DATA_JSON: JSON.stringify(data).replace(/</g, '\\u003c'), ENGINE_SCRIPTS: engine };
+const rep_ = { TITLE: M.title, GENRE: M.genre, BPM: M.bpm, KEY: M.key, DURATION: fmt(duration), STRUDEL_URL: strudelUrl, MP3: `${id}.mp3`, UNTESTED: M.untested, FOOTER: M.engine ? 'Gerado pelo motor Forja (Web Audio API). O botão Strudel abre a versão live-coding desta faixa no strudel.cc, editável em tempo real; usa samples e efeitos do próprio Strudel, por isso soa parecida mas não idêntica ao master acima.' : 'O MP3 acima é a gravação desta mesma versão Strudel, tocada no strudel.cc e masterizada pelo Forja. O botão Strudel abre o código para ouvir e mexer em tempo real.', DATA_JSON: JSON.stringify(data).replace(/</g, '\\u003c'), ENGINE_SCRIPTS: engine };
 for (const [k, v] of Object.entries(rep_)) html = html.split(`{{${k}}}`).join(String(v));
 if (!M.engine) html = html.replace('<button id="rerender">Re-renderizar aqui</button>', '').replace(/\$\('rerender'\)\.addEventListener/, "($('rerender')||{addEventListener(){}}).addEventListener");
 mkdirSync(`dist/${id}`, { recursive: true });

@@ -55,6 +55,9 @@ Ao criar ou alterar uma música entrega SEMPRE:
 - A captura de áudio é PCM float via ScriptProcessor (sem perdas). Não uses MediaRecorder/Opus para medir picos: cria overshoots falsos de ~+1 dB.
 - O validador em Node (`@strudel/*` v1.3) é mais permissivo que o strudel.cc: o teste final é sempre `tools/strudel-test.mjs`.
 - Samples: o strudel.cc carrega de `strudel.b-cdn.net`; os `dirt-samples` vêm do GitHub (`samples('github:tidalcycles/dirt-samples')`). Breaks úteis: `breaks152` (Amen, 3 compassos, usa `.slice(48, …)`), `breaks157`, `breaks165`, `amencutup`.
+- **Picos reais no strudel.cc**: o `distort` por voz satura antes do ganho; só `.postgain()` escala linearmente. Usa uma constante `MASTER` aplicada com `.postgain(MASTER)` em todas as camadas e mede com `tools/clipmap.py` (pico < 0,95).
+- **Bombos em camadas (808+909) criam crest factor alto** (~19 dB) e tornam -9 LUFS inalcançável sem esmagar; um só bombo bem saturado é melhor. O `.compressor()` por voz quase não reduz picos.
+- `tools/master.mjs` limita a redução de ganho a 8 dB; se o alvo for inalcançável, aceita o resultado (ex.: -13 LUFS, alvo de streaming) e regista-o em `meta.json`.
 - Link: `https://strudel.cc/#` + `encodeURIComponent(base64(utf8(código)))`.
 
 ## Receitas de som

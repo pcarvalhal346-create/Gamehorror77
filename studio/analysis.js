@@ -131,22 +131,31 @@
     return chs.map((c) => { const o = new Float32Array(len); for (let i = 0; i < len; i++) o[i] = c[i] * gain[i]; return o; });
   }
 
-  // Masterização final: ganho até ao alvo LUFS, limitação, verificação de true peak iterativa
-  function master(chs, fs, { targetLUFS = -9, ceilingTP = -1.0, maxIter = 10, log = () => {} } = {}) {
-    let cur = integratedLoudness(chs, fs), out = chs, ceil = ceilingTP - 0.3;
+  // Masterização final: ganho até ao alvo LUFS com limitação controlada.
+  // maxGR = redução de ganho máxima permitida no limitador (dB). Se o alvo exigir mais,
+  // fica pelo máximo seguro e avisa — esmagar a música para ganhar loudness estraga os transientes.
+  function master(chs, fs, { targetLUFS = -9, ceilingTP = -1.0, maxIter = 10, maxGR = 8, log = () => {} } = {}) {
+    const L0 = integratedLoudness(chs, fs);
+    const sp = 20 * Math.log10(Math.max(...chs.map((c) => { let m = 0; for (let i = 0; i < c.length; i++) m = Math.max(m, Math.abs(c[i])); return m; })));
+    let ceil = ceilingTP - 0.3;
+    const gMax = (ceil - sp) + maxGR;               // ganho máximo: pico empurrado no máximo maxGR dB para dentro do limitador
+    let g = Math.min(targetLUFS - L0, gMax), out = chs, best = null;
     for (let it = 0; it < maxIter; it++) {
-      const gainDb = targetLUFS - cur, gl = Math.pow(10, gainDb / 20);
+      const gl = Math.pow(10, g / 20);
       const boosted = chs.map((c) => { const o = new Float32Array(c.length); for (let i = 0; i < c.length; i++) o[i] = c[i] * gl; return o; });
       out = limit(boosted, fs, ceil);
       const tp = 20 * Math.log10(Math.max(...out.map(truePeak)));
       const L = integratedLoudness(out, fs);
-      log(`iter ${it}: ganho ${gainDb.toFixed(2)} dB, teto ${ceil.toFixed(2)} → ${L.toFixed(2)} LUFS, TP ${tp.toFixed(2)} dBTP`);
-      const okTP = tp <= ceilingTP, okL = Math.abs(L - targetLUFS) <= 0.3;
-      if (okTP && okL) break;
-      if (!okTP) ceil -= (tp - ceilingTP) + 0.1;
-      if (!okL) cur = cur + 1.5 * (L - targetLUFS); // corrige estimativa (o limitador come loudness); passo 1,5x converge mais depressa
+      log(`iter ${it}: ganho ${g.toFixed(2)} dB, teto ${ceil.toFixed(2)} → ${L.toFixed(2)} LUFS, TP ${tp.toFixed(2)} dBTP`);
+      const okTP = tp <= ceilingTP;
+      if (okTP) best = out;
+      if (!okTP) { ceil -= (tp - ceilingTP) + 0.1; continue; }
+      if (Math.abs(L - targetLUFS) <= 0.3) break;
+      const next = Math.min(g + Math.max(-6, Math.min(6, targetLUFS - L)), gMax);
+      if (Math.abs(next - g) < 0.05) { log(`alvo ${targetLUFS} LUFS inalcançável com ≤ ${maxGR} dB de limitação: fica em ${L.toFixed(2)} LUFS (a mistura tem picos muito acima do corpo; reduz transientes/clicks ou adensa a mistura).`); break; }
+      g = next;
     }
-    return out;
+    return best || out;
   }
 
   // ---------- WAV ----------

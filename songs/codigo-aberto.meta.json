@@ -1,0 +1,57 @@
+{
+  "id": "codigo-aberto",
+  "title": "Código Aberto",
+  "genre": "Rave / breakbeat live-coded",
+  "bpm": 145,
+  "key": "Lá menor",
+  "strudel": "songs/codigo-aberto.strudel.js",
+  "sections": [
+    [
+      "Intro",
+      0
+    ],
+    [
+      "Build",
+      8
+    ],
+    [
+      "Drop",
+      16
+    ],
+    [
+      "Break",
+      32
+    ],
+    [
+      "Build",
+      48
+    ],
+    [
+      "Drop",
+      56
+    ],
+    [
+      "Pico",
+      72
+    ],
+    [
+      "Outro",
+      88
+    ]
+  ],
+  "target": {
+    "targetLUFS": -13,
+    "ceilingTP": -1.5
+  },
+  "analysisNote": "Gravado do strudel.cc real em PCM sem perdas, masterizado e medido pelo Forja (BS.1770-4, true peak 4x) e confirmado pelo ffmpeg. Alvo de streaming (-13 LUFS): chegar a -9 exigiria mais de 8 dB de limitação sobre os transientes da bateria.",
+  "chain": [
+    "Método DJ_Dave: uma variável ENERGY (0 a 4) escolhe com pick() o ritmo e o volume de todas as camadas",
+    "Baixo empilhado: serra + quadrada + supersaw × trans [0, −12, 7] = 9 vozes no mesmo ritmo 3-3-4, com sidechain",
+    "Bateria: kick 808 com corpo longo e compressor; palmas com 808 e 909 sobrepostas (speed [1, .85]) e clip curto; hats de {hh!15 ~}%16 a hh*32 no pico",
+    "Breaks165 picados em 16 com ply que acelera nos drops",
+    "Voz picada: speechless com scrub e ply 8/4, afinada por acorde; corte e filtro em sliders ao vivo",
+    "Arpejo em quadrada com delay pontuado e filtro no slider lpf; pads supersaw com reverb longo (rfade)",
+    "Mistura: pico e crest de cada camada medidos no strudel.cc (solo e mute); o kick duplo 808+909 foi a fonte dos picos e ficou só 808; fader mestre 0,38"
+  ],
+  "untested": "Não testado: a reprodução no Safari do iPhone e os sliders mexidos ao toque. A gravação foi feita no strudel.cc em Chromium sem ecrã."
+}
